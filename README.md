@@ -17,17 +17,3 @@
    - **Lộ trình Tham quan 10 điểm:** bấm chuột chuyển mục hoặc bấm trực tiếp vào số `2`–`9` trên trống 3D để camera tự bay tới đúng chi tiết, hiện **Điểm nổi bật** và **Thuyết minh hiện vật** (chỉnh cỡ chữ `A− / A+`).
    - Hỗ trợ đổi ánh sáng bảo tàng / ánh sáng rõ, xuất file mô hình **`.glb`**, và nút **◂ Giới thiệu** quay về trang chủ.
 
----
-
-## Cách cập nhật lên GitHub / Vercel
-Mở Terminal tại thư mục dự án và chạy 1 dòng sau:
-```bash
-git add . && git commit -m "Them trang gioi thieu wiki va phong trung bay 3D bao tang" && git push
-```
-Sau khi đẩy lên GitHub, **Vercel** (hoặc **GitHub Pages**) sẽ tự động cập nhật sau khoảng 20 giây – 1 phút.
-
-## Cách chạy thử trên máy tính
-```bash
-python3 -m http.server 8000
-```
-Mở trình duyệt truy cập `http://localhost:8000` (trang giới thiệu) hoặc `http://localhost:8000/mo-hinh-3d.html` (phòng trưng bày 3D).
