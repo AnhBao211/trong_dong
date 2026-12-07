@@ -1,21 +1,21 @@
 /* =====================================================================
-   Trống đồng Ngọc Lũ 3D – Giao diện Bảo tàng & Chế độ Thuyết trình
+   Trống đồng Ngọc Lũ 3D – Giao diện Bảo tàng & Chế độ Tham quan
    ===================================================================== */
 :root {
-  --bg-deep: #0b0d0e;
-  --bg-panel: rgba(16, 19, 20, 0.86);
-  --bg-card: rgba(24, 28, 29, 0.92);
-  --border: rgba(212, 175, 106, 0.24);
-  --border-strong: rgba(212, 175, 106, 0.55);
+  --bg-deep: #150f0b;
+  --bg-panel: rgba(28, 20, 15, 0.84);
+  --bg-card: rgba(31, 22, 16, 0.92);
+  --border: rgba(212, 175, 106, 0.28);
+  --border-strong: rgba(212, 175, 106, 0.56);
   --gold: #dfc07b;
   --gold-bright: #f2d89b;
   --gold-dim: #9e8450;
-  --patina: #6a8f7b;
-  --text: #f0ece2;
-  --text-muted: #b5afa2;
+  --patina: #7fa692;
+  --text: #f3ede1;
+  --text-muted: #c2b6a3;
   --script-bg: rgba(242, 232, 210, 0.08);
   --radius: 14px;
-  --shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  --shadow: 0 14px 40px rgba(0, 0, 0, 0.52);
   --script-size: 16px;
 }
 
@@ -24,11 +24,31 @@
 html, body {
   width: 100%; height: 100%;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 42%, #1d2220 0%, #0d1011 65%, #070809 100%);
+  background: radial-gradient(circle at 50% 42%, #2a1d15 0%, #150f0b 65%, #0d0907 100%);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   user-select: none;
+}
+
+body.capture, html:has(body.capture) {
+  background: transparent !important;
+}
+body.capture .hud-header,
+body.capture .hud-actions,
+body.capture .cam-bar,
+body.capture #hotspots-layer,
+body.capture #pres-panel,
+body.capture #info-modal,
+body.capture #toast,
+body.no-hud .hud-header,
+body.no-hud .hud-actions,
+body.no-hud .cam-bar,
+body.no-hud #hotspots-layer,
+body.no-hud #pres-panel,
+body.no-hud #info-modal,
+body.no-hud #toast {
+  display: none !important;
 }
 
 #canvas-wrap {
@@ -44,7 +64,7 @@ html, body {
 /* ---------------- Loading overlay ---------------- */
 #loader {
   position: fixed; inset: 0; z-index: 100;
-  background: radial-gradient(circle at 50% 45%, #1a1f1d 0%, #090b0c 75%);
+  background: radial-gradient(circle at 50% 45%, #2b1d15 0%, #140e0a 75%);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 16px; padding: 24px;
   transition: opacity 0.24s ease, visibility 0.24s ease;

@@ -1,0 +1,576 @@
+/* =====================================================================
+   Trống đồng Ngọc Lũ – Trang giới thiệu Bách khoa (Phong cách Bảo tàng)
+   Bảng màu giấy dó / đồng cổ / sơn mài đỏ son / gỉ xanh (patina)
+   ===================================================================== */
+:root {
+  --paper: #f5f0e6;
+  --paper-alt: #ece4d5;
+  --surface: #fbf8f2;
+  --ink: #241c15;
+  --ink-soft: #54473a;
+  --ink-muted: #7a6b5b;
+  --lacquer: #7d2f1e;
+  --lacquer-dark: #5f2114;
+  --bronze: #967032;
+  --bronze-light: #c8a665;
+  --patina: #3a5b4c;
+  --patina-soft: #e6eee9;
+  --rule: #d9cebc;
+  --rule-soft: #e6decf;
+  --serif: Georgia, "Times New Roman", "Palatino Linotype", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius: 10px;
+  --shadow-sm: 0 2px 10px rgba(36, 28, 21, 0.06);
+  --shadow-md: 0 10px 30px rgba(36, 28, 21, 0.11);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 76px;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--lacquer); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---------------- Thanh điều hướng trên cùng ---------------- */
+.site-header {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(245, 240, 230, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--rule);
+}
+.header-inner {
+  max-width: 1360px; margin: 0 auto;
+  padding: 10px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand {
+  display: flex; align-items: center; gap: 11px;
+  color: var(--ink); text-decoration: none !important;
+}
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: #2b1d15;
+  border: 1.5px solid var(--bronze-light);
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.brand-mark svg { width: 24px; height: 24px; fill: #e3c27a; }
+.brand-text strong {
+  display: block; font-family: var(--serif); font-size: 16.5px; line-height: 1.15;
+  color: var(--ink);
+}
+.brand-text span {
+  display: block; font-size: 11.5px; color: var(--ink-muted); letter-spacing: 0.02em;
+}
+
+.header-nav {
+  display: flex; align-items: center; gap: 20px;
+}
+.header-nav a.nav-link {
+  font-size: 13.5px; font-weight: 500; color: var(--ink-soft);
+}
+.header-nav a.nav-link:hover { color: var(--lacquer); text-decoration: none; }
+
+/* Nút bấm chuẩn */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 9px 16px; border-radius: 8px;
+  font-size: 13.5px; font-weight: 600; line-height: 1.2;
+  cursor: pointer; border: 1px solid transparent;
+  transition: background 0.18s, border-color 0.18s, transform 0.12s, color 0.18s;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(1px); }
+.btn-lacquer {
+  background: var(--lacquer); color: #fbf7ef;
+  border-color: var(--lacquer-dark);
+  box-shadow: 0 2px 8px rgba(125, 47, 30, 0.22);
+}
+.btn-lacquer:hover { background: var(--lacquer-dark); color: #fff; }
+.btn-outline {
+  background: var(--surface); color: var(--ink);
+  border-color: var(--rule);
+}
+.btn-outline:hover { border-color: var(--bronze); color: var(--lacquer); background: #fff; }
+.btn-subtle {
+  background: var(--paper-alt); color: var(--ink);
+  border-color: var(--rule);
+  font-size: 12.5px; padding: 6px 11px;
+}
+.btn-subtle:hover { border-color: var(--bronze); color: var(--lacquer); }
+
+/* ---------------- Bố cục 3 cột kiểu Wiki ---------------- */
+.page-shell {
+  max-width: 1360px; margin: 0 auto;
+  padding: 26px 24px 64px;
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr) 326px;
+  gap: 32px;
+  align-items: start;
+}
+
+/* ---------------- Cột trái: Mục lục dính ---------------- */
+.toc-aside {
+  position: sticky; top: 76px;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  padding-right: 8px;
+}
+.toc-title {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em;
+  color: var(--ink-muted);
+  padding-bottom: 8px; margin-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+}
+.toc-list {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.toc-list a {
+  display: block; padding: 5px 10px;
+  font-size: 13.5px; line-height: 1.4;
+  color: var(--ink-soft);
+  border-left: 2px solid transparent;
+  border-radius: 0 6px 6px 0;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.toc-list a:hover {
+  color: var(--lacquer); background: rgba(150, 112, 50, 0.08);
+  text-decoration: none;
+}
+.toc-list a.active {
+  color: var(--lacquer); font-weight: 600;
+  border-left-color: var(--lacquer);
+  background: rgba(125, 47, 30, 0.07);
+}
+.toc-sub { padding-left: 12px; }
+.toc-sub a { font-size: 12.5px; padding: 3.5px 10px; }
+
+.toc-cta-box {
+  margin-top: 18px; padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.toc-cta-box p {
+  margin: 0 0 10px; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft);
+}
+.toc-cta-box .btn { width: 100%; font-size: 13px; padding: 8px 12px; }
+
+/* Mục lục thu gọn cho mobile */
+.mobile-toc {
+  display: none;
+  margin: 14px 0 20px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.mobile-toc summary {
+  padding: 11px 14px; font-size: 14px; font-weight: 600;
+  cursor: pointer; color: var(--ink);
+  list-style: none; display: flex; align-items: center; justify-content: space-between;
+}
+.mobile-toc summary::-webkit-details-marker { display: none; }
+.mobile-toc summary::after { content: "▾"; color: var(--bronze); }
+.mobile-toc[open] summary::after { content: "▴"; }
+.mobile-toc .toc-list { padding: 6px 10px 12px; border-top: 1px solid var(--rule-soft); }
+
+/* ---------------- Cột giữa: Nội dung bài viết ---------------- */
+.article-main { min-width: 0; }
+
+.breadcrumb {
+  font-size: 12.5px; color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+.breadcrumb span { color: var(--bronze); margin: 0 5px; }
+
+.article-head {
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1.5px solid var(--rule);
+}
+.article-head h1 {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-size: clamp(28px, 3.6vw, 38px);
+  font-weight: 700; line-height: 1.18;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.article-subtitle {
+  margin: 0 0 12px;
+  font-size: 15.5px; color: var(--ink-soft);
+  font-style: italic; font-family: var(--serif);
+}
+.article-meta-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  font-size: 12.5px; color: var(--ink-muted);
+}
+.meta-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 999px;
+  background: var(--patina-soft); color: var(--patina);
+  font-weight: 600; font-size: 12px;
+  border: 1px solid rgba(58, 91, 76, 0.22);
+}
+
+.lead-para {
+  font-size: 16.5px; line-height: 1.8; color: var(--ink);
+  margin: 0 0 20px;
+}
+
+/* Khối nổi bật mở Phòng trưng bày 3D */
+.showcase-card {
+  margin: 22px 0 28px;
+  background: #1f1611;
+  color: #f4eee2;
+  border: 1px solid #4c3727;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+}
+.showcase-media {
+  position: relative;
+  min-height: 240px;
+  background: #150f0b;
+  overflow: hidden;
+}
+.showcase-media img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform 0.5s ease;
+}
+.showcase-card:hover .showcase-media img { transform: scale(1.03); }
+.showcase-badge {
+  position: absolute; top: 12px; left: 12px;
+  background: rgba(21, 15, 11, 0.82);
+  border: 1px solid rgba(200, 166, 101, 0.55);
+  color: #ebd094;
+  padding: 4px 10px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; letter-spacing: 0.03em;
+}
+.showcase-body {
+  padding: 22px 22px 20px;
+  display: flex; flex-direction: column; justify-content: center; gap: 10px;
+}
+.showcase-eyebrow {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+  color: #d6b26d;
+}
+.showcase-card .showcase-body h2 {
+  margin: 0; font-family: var(--serif); font-size: 21px; line-height: 1.28;
+  color: #fffaf0; border: none; padding: 0; display: block;
+}
+.showcase-body p {
+  margin: 0; font-size: 13.5px; line-height: 1.6; color: #d4c8b6;
+}
+.showcase-actions {
+  margin-top: 6px;
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.btn-gold {
+  background: linear-gradient(135deg, #d7b261, #a87f34);
+  color: #18110a; border-color: #ebd094;
+}
+.btn-gold:hover { background: linear-gradient(135deg, #e5c476, #bd923f); color: #120c06; }
+.btn-dark-outline {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f0e6d4; border-color: rgba(200, 166, 101, 0.4);
+}
+.btn-dark-outline:hover { background: rgba(255, 255, 255, 0.13); color: #fff; border-color: #e3c27a; }
+
+/* Tiêu đề các mục bài viết */
+.wiki-section { margin-bottom: 34px; }
+.wiki-section h2 {
+  font-family: var(--serif);
+  font-size: 23px; font-weight: 700; line-height: 1.3;
+  color: var(--ink);
+  margin: 0 0 14px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--rule);
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+}
+.sec-3d-link {
+  font-family: var(--sans); font-size: 12.5px; font-weight: 600;
+  color: var(--lacquer); white-space: nowrap;
+}
+.wiki-section h3 {
+  font-family: var(--serif);
+  font-size: 18px; font-weight: 700; color: #36281c;
+  margin: 22px 0 8px;
+}
+.wiki-section p { margin: 0 0 13px; }
+.wiki-section ul, .wiki-section ol {
+  margin: 0 0 14px; padding-left: 22px;
+}
+.wiki-section li { margin-bottom: 6px; }
+
+/* Khung trích dẫn / ghi chú học thuật */
+.callout {
+  margin: 16px 0 18px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-left: 3.5px solid var(--bronze);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 14.5px; color: var(--ink-soft);
+}
+.callout strong { color: var(--ink); }
+
+/* Dòng thời gian lịch sử */
+.timeline {
+  position: relative;
+  margin: 16px 0 20px; padding-left: 22px;
+  border-left: 2px solid var(--rule);
+  display: flex; flex-direction: column; gap: 16px;
+}
+.tl-item { position: relative; }
+.tl-item::before {
+  content: "";
+  position: absolute; left: -28px; top: 7px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--lacquer);
+  border: 2px solid var(--paper);
+  box-shadow: 0 0 0 1.5px var(--bronze);
+}
+.tl-year {
+  font-family: var(--serif); font-weight: 700; font-size: 15px;
+  color: var(--lacquer);
+}
+.tl-item p { margin: 2px 0 0; font-size: 14.8px; }
+
+/* Ảnh minh hoạ & lưới hình */
+.wiki-figure {
+  margin: 18px 0 22px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.wiki-figure img {
+  width: 100%; cursor: zoom-in;
+  transition: opacity 0.2s;
+}
+.wiki-figure img:hover { opacity: 0.94; }
+.wiki-figure figcaption {
+  padding: 10px 14px;
+  font-size: 13px; line-height: 1.55; color: var(--ink-soft);
+  border-top: 1px solid var(--rule-soft);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+}
+
+.fig-grid-2 {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  margin: 18px 0 22px;
+}
+.fig-grid-2 .wiki-figure { margin: 0; }
+
+/* Bảng biểu kiểu bách khoa */
+.table-wrap {
+  overflow-x: auto; margin: 14px 0 20px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.wiki-table {
+  width: 100%; border-collapse: collapse;
+  font-size: 14px; line-height: 1.55;
+}
+.wiki-table th {
+  text-align: left; font-weight: 700;
+  background: var(--paper-alt); color: var(--ink);
+  padding: 10px 12px;
+  border-bottom: 1.5px solid var(--rule);
+  white-space: nowrap;
+}
+.wiki-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--rule-soft);
+  vertical-align: top;
+}
+.wiki-table tr:last-child td { border-bottom: none; }
+.wiki-table tr.row-highlight td { background: rgba(150, 112, 50, 0.09); }
+
+/* Thẻ 3 phần cấu tạo */
+.parts-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  margin: 14px 0 20px;
+}
+.part-card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--bronze);
+  border-radius: var(--radius);
+  padding: 13px 14px;
+}
+.part-card h4 {
+  margin: 0 0 6px; font-family: var(--serif); font-size: 15.5px; color: var(--lacquer);
+}
+.part-card p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
+
+/* Danh mục nguồn tham khảo */
+.ref-list {
+  padding-left: 20px; font-size: 13.8px; color: var(--ink-soft);
+}
+.ref-list li { margin-bottom: 7px; }
+
+.team-box {
+  margin-top: 22px; padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+}
+.team-box h3 { margin: 0 0 4px; font-family: var(--serif); font-size: 17px; }
+.team-box p { margin: 0; font-size: 14px; color: var(--ink-soft); }
+
+/* ---------------- Cột phải: Infobox Wikipedia ---------------- */
+.infobox {
+  position: sticky; top: 76px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.infobox-head {
+  background: #2b1d15;
+  color: #f6efe2;
+  padding: 13px 16px;
+  text-align: center;
+  border-bottom: 2px solid var(--bronze);
+}
+.infobox-head h2 {
+  margin: 0; font-family: var(--serif); font-size: 18px; letter-spacing: 0.01em;
+}
+.infobox-head p {
+  margin: 3px 0 0; font-size: 12px; color: #d7c7ad;
+}
+.infobox-photo {
+  position: relative; background: #16100c;
+  border-bottom: 1px solid var(--rule);
+}
+.infobox-photo img { width: 100%; aspect-ratio: 16 / 11; object-fit: cover; cursor: zoom-in; }
+.infobox-photo-cap {
+  padding: 7px 12px; font-size: 12px; color: var(--ink-muted);
+  background: var(--paper-alt); text-align: center;
+}
+.infobox-cta {
+  padding: 12px 14px;
+  background: #f2eadc;
+  border-bottom: 1px solid var(--rule);
+  display: flex; flex-direction: column; gap: 7px;
+}
+.infobox-cta .btn { width: 100%; }
+
+.infobox-table {
+  width: 100%; border-collapse: collapse; font-size: 13px;
+}
+.infobox-table th, .infobox-table td {
+  padding: 8px 13px;
+  border-bottom: 1px solid var(--rule-soft);
+  vertical-align: top; line-height: 1.45;
+}
+.infobox-table tr:last-child th,
+.infobox-table tr:last-child td { border-bottom: none; }
+.infobox-table th {
+  width: 39%; text-align: left; font-weight: 600; color: var(--ink-soft);
+  background: rgba(236, 228, 213, 0.42);
+}
+.infobox-table td { color: var(--ink); }
+
+/* ---------------- Footer ---------------- */
+.site-footer {
+  border-top: 1px solid var(--rule);
+  background: var(--paper-alt);
+  padding: 24px;
+  text-align: center;
+  font-size: 13px; color: var(--ink-muted);
+}
+.site-footer strong { color: var(--ink-soft); }
+
+/* ---------------- Lightbox xem ảnh phóng to ---------------- */
+.lightbox {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(18, 13, 10, 0.9);
+  backdrop-filter: blur(6px);
+  display: none; flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px; gap: 14px;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: min(1100px, 94vw);
+  max-height: 78vh;
+  border-radius: 10px;
+  border: 1px solid rgba(200, 166, 101, 0.45);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+}
+.lightbox-bar {
+  max-width: min(900px, 94vw);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px;
+  color: #efe6d7; font-size: 14px; text-align: center;
+}
+.lightbox-close {
+  position: fixed; top: 18px; right: 20px;
+  background: rgba(255, 255, 255, 0.12); color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 8px; padding: 7px 13px; font-size: 14px; font-weight: 600;
+  cursor: pointer;
+}
+.lightbox-close:hover { background: rgba(255, 255, 255, 0.22); }
+
+/* Nút lên đầu trang */
+#btn-top {
+  position: fixed; right: 20px; bottom: 20px; z-index: 35;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--surface); color: var(--lacquer);
+  border: 1px solid var(--rule); box-shadow: var(--shadow-sm);
+  font-size: 18px; cursor: pointer;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+}
+#btn-top.show { opacity: 1; pointer-events: auto; }
+#btn-top:hover { border-color: var(--bronze); transform: translateY(-2px); }
+
+/* ---------------- Responsive ---------------- */
+@media (max-width: 1180px) {
+  .page-shell {
+    grid-template-columns: minmax(0, 1fr) 310px;
+    gap: 26px;
+  }
+  .toc-aside { display: none; }
+  .mobile-toc { display: block; }
+}
+
+@media (max-width: 860px) {
+  .header-inner { padding: 10px 14px; }
+  .header-nav a.nav-link { display: none; }
+  .brand-text span { display: none; }
+  .page-shell {
+    grid-template-columns: 1fr;
+    padding: 16px 14px 48px;
+    gap: 20px;
+  }
+  .infobox { position: static; order: -1; }
+  .showcase-card { grid-template-columns: 1fr; }
+  .fig-grid-2 { grid-template-columns: 1fr; }
+  .parts-grid { grid-template-columns: 1fr; }
+  .wiki-section h2 { flex-direction: column; align-items: flex-start; gap: 4px; }
+}

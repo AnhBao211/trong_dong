@@ -1,5 +1,5 @@
 // =====================================================================
-//  Trình xem 3D & Chế độ Thuyết trình – Trống đồng Ngọc Lũ (Three.js)
+//  Trình xem 3D & Chế độ Tham quan bảo tàng – Trống đồng Ngọc Lũ (Three.js)
 // =====================================================================
 import * as THREE from 'three';
 import { OrbitControls } from '../lib/OrbitControls.js';
@@ -7,12 +7,24 @@ import { RoomEnvironment } from '../lib/RoomEnvironment.js';
 import { GLTFExporter } from '../lib/GLTFExporter.js';
 import { buildDrum, HEIGHT } from './drum.js';
 import { PROJECT_META, buildSlides } from './info.js';
+import { buildMuseum } from './museum.js';
 
 const $ = id => document.getElementById(id);
 
+// ?capture=1 : chế độ chụp ảnh minh hoạ (nền trong suốt, ẩn giao diện & phòng)
+const PARAMS = new URLSearchParams(window.location.search);
+const CAPTURE = PARAMS.get('capture') === '1';
+const NO_HUD = PARAMS.get('hud') === '0';
+const EMBEDDED = window.parent !== window;
+if (CAPTURE) document.body.classList.add('capture');
+if (NO_HUD) document.body.classList.add('no-hud');
+if (EMBEDDED) document.body.classList.add('embedded');
+
 // ------------------------ Khởi tạo Three.js --------------------------
 const wrap = $('canvas-wrap');
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({
+  antialias: true, alpha: true, preserveDrawingBuffer: CAPTURE, powerPreference: 'high-performance',
+});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -22,8 +34,14 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 wrap.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0c0f10);
-scene.fog = new THREE.FogExp2(0x0c0f10, 0.0022);
+const museum = buildMuseum(renderer);
+if (CAPTURE) {
+  scene.background = null;
+  renderer.setClearColor(0x000000, 0);
+} else {
+  scene.background = new THREE.Color(museum.background);
+  scene.fog = new THREE.FogExp2(museum.background, 0.0013);
+}
 
 const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.5, 900);
 camera.position.set(106, 86, 108);
@@ -35,7 +53,7 @@ controls.target.set(0, 32, 0);
 controls.minDistance = 26;
 controls.maxDistance = 280;
 controls.maxPolarAngle = Math.PI * 0.92; // cho phép nhìn xuống dưới đáy xem lòng trống
-controls.autoRotate = true;
+controls.autoRotate = !CAPTURE && !NO_HUD;
 controls.autoRotateSpeed = 0.55;
 
 // Môi trường phản xạ kim loại đồng (PMREM)
@@ -44,7 +62,7 @@ scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 pmrem.dispose();
 
 // ------------------------ Hệ thống đèn bảo tàng ----------------------
-const hemiLight = new THREE.HemisphereLight(0xf8f0df, 0x26312d, 0.85);
+const hemiLight = new THREE.HemisphereLight(0xf8eedc, 0x2e2219, 0.85);
 scene.add(hemiLight);
 
 const keyLight = new THREE.DirectionalLight(0xfff1d6, 2.5);
@@ -80,32 +98,20 @@ const underLight = new THREE.PointLight(0xe5cfa0, 0.7, 180, 1.4);
 underLight.position.set(0, -18, 0);
 scene.add(underLight);
 
-// ------------------------ Bệ trưng bày bảo tàng ----------------------
-const pedestalGroup = new THREE.Group();
-{
-  // Đế trụ đen nhám sang trọng
-  const topMat = new THREE.MeshStandardMaterial({ color: 0x171a1b, roughness: 0.55, metalness: 0.15 });
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(51, 54, 14, 96), topMat);
-  base.position.y = -7.05;
-  base.receiveShadow = true;
-  pedestalGroup.add(base);
-
-  // Viền chỉ đồng mảnh trên bệ
-  const ringMat = new THREE.MeshStandardMaterial({ color: 0xb08f4c, roughness: 0.35, metalness: 0.85 });
-  const trim = new THREE.Mesh(new THREE.TorusGeometry(51.1, 0.25, 16, 128), ringMat);
-  trim.rotation.x = Math.PI / 2;
-  trim.position.y = -0.2;
-  pedestalGroup.add(trim);
-
-  // Sàn phòng trưng bày mờ dần vào sương mù
-  const floorMat = new THREE.MeshStandardMaterial({ color: 0x0e1112, roughness: 0.85, metalness: 0.05 });
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(360, 64), floorMat);
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -14.06;
-  floor.receiveShadow = true;
-  pedestalGroup.add(floor);
-}
+// ------------------------ Phòng trưng bày bảo tàng -------------------
+// Sàn đá, bục khảm đồng, đế sơn mài (ẩn khi xem lòng trống) + tường, đèn rọi, bụi sáng
+const pedestalGroup = museum.stage;
 scene.add(pedestalGroup);
+scene.add(museum.room);
+if (CAPTURE) {
+  pedestalGroup.visible = false;
+  museum.room.visible = false;
+  // mặt phẳng chỉ nhận bóng đổ để ảnh minh hoạ có bóng mềm dưới chân trống
+  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ opacity: 0.28 }));
+  catcher.rotation.x = -Math.PI / 2;
+  catcher.receiveShadow = true;
+  scene.add(catcher);
+}
 
 // ------------------------ Biến trạng thái ----------------------------
 let drumGroup = null;
@@ -216,7 +222,7 @@ function updateHotspots() {
   }
 }
 
-// ------------------------ Chế độ Thuyết trình ------------------------
+// ------------------------ Chế độ Tham quan ---------------------------
 function renderStepDots() {
   const wrapDots = $('pres-steps');
   wrapDots.innerHTML = slides
@@ -249,7 +255,7 @@ function goSlide(index) {
   $('btn-next').textContent = currentSlide === slides.length - 1 ? 'Quay lại đầu ↺' : 'Tiếp theo ▸';
 
   // Di chuyển bệ & camera
-  pedestalGroup.visible = true;
+  pedestalGroup.visible = !CAPTURE;
   setAutoRotate(false);
   clearCamActive();
   flyTo(s.camPos, s.target, 1050, () => {
@@ -263,7 +269,7 @@ function openPresentation(index = 0) {
   document.body.classList.add('presenting');
   $('pres-panel').classList.add('open');
   $('btn-present').classList.add('active');
-  $('btn-present-label').textContent = 'Đang thuyết trình';
+  $('btn-present-label').textContent = 'Đang tham quan';
   goSlide(index);
 }
 
@@ -272,7 +278,7 @@ function closePresentation() {
   document.body.classList.remove('presenting');
   $('pres-panel').classList.remove('open');
   $('btn-present').classList.remove('active');
-  $('btn-present-label').textContent = 'Thuyết trình';
+  $('btn-present-label').textContent = 'Tham quan';
 }
 
 // ------------------------ Góc nhìn nhanh & Điều khiển ----------------
@@ -299,7 +305,7 @@ function setView(name) {
   clearCamActive();
   const btn = document.querySelector(`.cam-bar [data-view="${name}"]`);
   if (btn) btn.classList.add('active');
-  pedestalGroup.visible = v.pedestal;
+  pedestalGroup.visible = v.pedestal && !CAPTURE;
   setAutoRotate(false);
   flyTo(v.pos, v.target, 900);
 }
@@ -363,7 +369,7 @@ function bindEvents() {
     else goSlide(currentSlide + 1);
   });
 
-  // Cỡ chữ & ẩn hiện lời đọc
+  // Cỡ chữ & ẩn hiện phần thuyết minh
   $('btn-font-dec').addEventListener('click', () => {
     scriptFontSize = Math.max(13, scriptFontSize - 1.5);
     document.documentElement.style.setProperty('--script-size', `${scriptFontSize}px`);
@@ -375,7 +381,7 @@ function bindEvents() {
   $('btn-toggle-script').addEventListener('click', () => {
     const box = $('script-box');
     const collapsed = box.classList.toggle('collapsed');
-    $('btn-toggle-script').textContent = collapsed ? 'Hiện lời đọc' : 'Ẩn lời đọc';
+    $('btn-toggle-script').textContent = collapsed ? 'Hiện thuyết minh' : 'Ẩn thuyết minh';
   });
 
   // Camera bar
@@ -395,7 +401,13 @@ function bindEvents() {
   });
   $('btn-export').addEventListener('click', exportGLB);
 
-  // Phím tắt cho thuyết trình
+  // Quay về trang giới thiệu (đóng lớp phủ nếu đang mở trong trang chủ)
+  $('btn-home').addEventListener('click', () => {
+    if (EMBEDDED) window.parent.postMessage({ type: 'close-3d' }, '*');
+    else window.location.href = 'index.html';
+  });
+
+  // Phím tắt điều hướng điểm tham quan
   window.addEventListener('keydown', e => {
     if ($('info-modal').classList.contains('open')) {
       if (e.key === 'Escape') $('info-modal').classList.remove('open');
@@ -435,6 +447,7 @@ function animate() {
     }
   }
   controls.update();
+  if (!CAPTURE) museum.update(performance.now() / 1000);
   renderer.render(scene, camera);
   updateHotspots();
 }
@@ -489,6 +502,16 @@ async function init() {
       controls.target.copy(v.target);
       controls.update();
     }
+    // Camera tuỳ chọn cho ảnh minh hoạ: ?cam=x,y,z&tgt=x,y,z
+    const qCam = params.get('cam'), qTgt = params.get('tgt');
+    if (qCam && qTgt) {
+      setAutoRotate(false);
+      camAnim = null;
+      camera.position.fromArray(qCam.split(',').map(Number));
+      controls.target.fromArray(qTgt.split(',').map(Number));
+      controls.update();
+    }
+    if (CAPTURE) setAutoRotate(false);
 
     // Lưu tham chiếu để debug nếu cần
     window.__DRUM_APP__ = { scene, camera, controls, drumGroup, slides, openPresentation, goSlide, setView };

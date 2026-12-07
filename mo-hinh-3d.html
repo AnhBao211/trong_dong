@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trống đồng Ngọc Lũ 3D – Văn hóa Đông Sơn (Lịch sử 10)</title>
+  <meta name="description" content="Mô hình 3D Trống đồng Ngọc Lũ – Bảo vật Quốc gia thời Văn Lang – Âu Lạc. Dự án Lịch sử lớp 10 của Phạm Quang Hoạch, Nguyễn Anh Bảo, Nguyễn Khánh An Bình." />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./lib/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Màn hình chờ dựng mô hình 3D -->
+  <div id="loader">
+    <div class="loader-emblem" aria-hidden="true">
+      <svg viewBox="-50 -50 100 100">
+        <polygon points="0,-44 7,-14 19,-40 12,-10 34,-27 14,-3 43,-10 14,3 43,10 12,10 34,27 7,14 19,40 0,15 -19,40 -7,14 -34,27 -12,10 -43,10 -14,3 -43,-10 -14,-3 -34,-27 -12,-10 -19,-40 -7,-14" />
+        <circle cx="0" cy="0" r="10" />
+      </svg>
+    </div>
+    <h1>Trống đồng Ngọc Lũ · Mô hình 3D</h1>
+    <div id="loader-status">Đang khởi tạo cảnh 3D…</div>
+    <div class="loader-bar"><div id="loader-fill"></div></div>
+    <div id="loader-members" class="loader-members"></div>
+  </div>
+
+  <!-- Khung render WebGL -->
+  <div id="canvas-wrap"></div>
+
+  <!-- Lớp điểm chú thích 3D -->
+  <div id="hotspots-layer" aria-label="Điểm chú thích trên trống đồng"></div>
+
+  <!-- Tiêu đề & Nhóm thực hiện (Góc trái trên) -->
+  <header class="hud-header">
+    <div class="hud-badge">Dự án Lịch sử lớp 10 · Văn hóa Đông Sơn</div>
+    <h1 class="hud-title">Trống đồng Ngọc Lũ</h1>
+    <p class="hud-sub">Bảo vật Quốc gia · Thời Văn Lang – Âu Lạc (Heger I)</p>
+    <div class="hud-team">
+      <span>Nhóm thực hiện:</span> <span id="team-names" style="color:inherit;font-weight:400"></span>
+    </div>
+  </header>
+
+  <!-- Thanh công cụ góc phải trên -->
+  <nav class="hud-actions" aria-label="Công cụ chính">
+    <button id="btn-home" class="btn btn-home" type="button" title="Quay về trang giới thiệu chi tiết">
+      ◂ <span>Giới thiệu</span>
+    </button>
+    <button id="btn-present" class="btn btn-primary" type="button">
+      ▶ <span id="btn-present-label">Tham quan</span>
+    </button>
+    <button id="btn-light" class="btn" type="button" title="Đổi ánh sáng bảo tàng / ánh sáng rõ">
+      ☀ <span class="lbl-hide">Ánh sáng</span>
+    </button>
+    <button id="btn-hotspots" class="btn active" type="button" title="Hiện / ẩn điểm chú thích 3D">
+      ◉ <span class="lbl-hide">Chú thích</span>
+    </button>
+    <button id="btn-info" class="btn" type="button" title="Thông số hiện vật và nguồn tham khảo">
+      ⓘ <span class="lbl-hide">Thông tin</span>
+    </button>
+    <button id="btn-export" class="btn" type="button" title="Xuất file mô hình 3D .glb">
+      ⬇ <span class="lbl-hide">.GLB</span>
+    </button>
+  </nav>
+
+  <!-- Thanh chọn góc nhìn nhanh (Phía dưới) -->
+  <div class="cam-bar" role="toolbar" aria-label="Chọn góc nhìn">
+    <button class="btn active" type="button" data-view="hero">Tổng thể</button>
+    <button class="btn" type="button" data-view="face">Mặt trống</button>
+    <button class="btn" type="button" data-view="side">Tang &amp; Thân</button>
+    <button class="btn" type="button" data-view="handle">Quai trống</button>
+    <button class="btn" type="button" data-view="inside">Lòng trống</button>
+    <div class="cam-sep"></div>
+    <button id="btn-rotate" class="btn active" type="button" title="Tự động xoay trống">⟳ Tự xoay</button>
+  </div>
+
+  <!-- Bảng Tham quan & Thuyết minh hiện vật -->
+  <aside id="pres-panel" class="pres-panel" aria-label="Bảng tham quan và thuyết minh">
+    <div class="pres-top">
+      <div id="pres-tag" class="pres-tag">Điểm 1 / 10</div>
+      <div class="pres-top-tools">
+        <button id="btn-font-dec" class="mini-btn" type="button" title="Giảm cỡ chữ">A−</button>
+        <button id="btn-font-inc" class="mini-btn" type="button" title="Tăng cỡ chữ">A+</button>
+        <button id="btn-pres-close" class="mini-btn" type="button" title="Đóng bảng thuyết minh (Esc)">✕</button>
+      </div>
+    </div>
+    <div class="pres-progress"><div id="pres-progress-fill"></div></div>
+    <div id="pres-steps" class="pres-steps" aria-label="Chọn điểm tham quan"></div>
+
+    <div id="pres-body" class="pres-body">
+      <h2 id="pres-title"></h2>
+      <div class="pres-section-label">Điểm nổi bật</div>
+      <ul id="pres-points" class="pres-points"></ul>
+
+      <div id="script-box" class="script-box">
+        <div class="script-header">
+          <div class="pres-section-label" style="margin-bottom:0;color:var(--gold)">Thuyết minh hiện vật</div>
+          <button id="btn-toggle-script" class="mini-btn" type="button">Ẩn thuyết minh</button>
+        </div>
+        <p id="pres-script"></p>
+      </div>
+    </div>
+
+    <div class="pres-nav">
+      <button id="btn-prev" class="btn btn-prev" type="button">◂ Trước</button>
+      <button id="btn-next" class="btn btn-primary btn-next" type="button">Tiếp theo ▸</button>
+    </div>
+    <div class="pres-hint">Bấm nút, bấm vào số trên trống 3D, hoặc dùng phím ← → / Space</div>
+  </aside>
+
+  <!-- Hộp thoại Thông tin hiện vật & Nguồn tham khảo -->
+  <div id="info-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modal-heading">Hồ sơ hiện vật &amp; Nhóm thực hiện</h2>
+        <button id="btn-modal-close" class="mini-btn" type="button">Đóng ✕</button>
+      </div>
+
+      <div id="spec-list" class="spec-grid"></div>
+
+      <h3>Thành viên thực hiện (Lịch sử lớp 10)</h3>
+      <ul id="modal-members"></ul>
+
+      <h3>Kỹ thuật dựng mô hình 3D</h3>
+      <p>
+        Mô hình được dựng bằng công nghệ WebGL (Three.js) theo đúng tỉ lệ hiện vật Trống đồng Ngọc Lũ
+        (mặt Ø 79,3 cm, cao 63 cm, chân ~80 cm). Hệ thống 16 vành hoa văn mặt trống (sao 14 cánh, nhà sàn,
+        giã gạo, đánh trống, hươu, chim Lạc), 6 thuyền chiến trên tang, 8 ô chiến binh trên thân và 4 đôi
+        quai bện thừng được chuyển thành bản đồ độ cao để đúc nổi trực tiếp trên lưới 3D kết hợp vật liệu
+        đồng thau có lớp gỉ xanh (patina) tự nhiên.
+      </p>
+
+      <h3>Nguồn tư liệu tham khảo</h3>
+      <ul id="modal-sources"></ul>
+    </div>
+  </div>
+
+  <!-- Thông báo nhanh -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
+

@@ -1,5 +1,5 @@
 // =====================================================================
-//  Tư liệu lịch sử & kịch bản thuyết trình 10 bước – Trống đồng Ngọc Lũ
+//  Tư liệu lịch sử & lộ trình tham quan 10 điểm – Trống đồng Ngọc Lũ
 //  Nhóm thực hiện: Phạm Quang Hoạch, Nguyễn Anh Bảo, Nguyễn Khánh An Bình
 // =====================================================================
 import * as THREE from 'three';
@@ -42,7 +42,7 @@ function nearestAngle(base, n, desired) {
   return best;
 }
 
-// Tạo danh sách 10 bước thuyết trình + 8 điểm chú thích 3D trải đều, không đè nhau
+// Tạo danh sách 10 điểm tham quan + 8 điểm chú thích 3D trải đều, không đè nhau
 export function buildSlides(info) {
   // Camera tổng thể ở (108, 78, 108) nhìn về hướng góc θ ≈ -π/4 (-0.785 rad)
   // Chọn các họa tiết ở nửa mặt trước trống để tất cả chú thích đều rõ ràng & tách bạch
@@ -81,7 +81,7 @@ export function buildSlides(info) {
         'Mô hình 3D dựng theo tỉ lệ hiện vật thật (mặt Ø 79,3 cm, cao 63 cm).',
       ],
       script:
-        'Xin kính chào thầy/cô và các bạn! Hôm nay nhóm chúng em gồm Phạm Quang Hoạch, Nguyễn Anh Bảo và Nguyễn Khánh An Bình xin trình bày mô hình 3D Trống đồng Ngọc Lũ – bảo vật tiêu biểu nhất của nền văn minh Văn Lang – Âu Lạc. Trên màn hình là mô hình 3D được nhóm dựng theo đúng tỉ lệ và hệ thống hoa văn của chiếc trống thật đang trưng bày tại Bảo tàng Lịch sử Quốc gia.',
+        'Trống đồng Ngọc Lũ là bảo vật tiêu biểu nhất của nền văn minh Văn Lang – Âu Lạc và văn hóa Đông Sơn. Mô hình 3D này được dựng theo đúng tỉ lệ kích thước và hệ thống hoa văn của chiếc trống thật đang trưng bày tại Bảo tàng Lịch sử Quốc gia, giúp người xem quan sát trực quan từ tổng thể đến từng đường nét đúc nổi.',
     },
     {
       id: 'history',
@@ -133,7 +133,7 @@ export function buildSlides(info) {
         'Biểu trưng cho Mặt Trời – nguồn sáng, hơi ấm và sự sống của cư dân nông nghiệp lúa nước.',
       ],
       script:
-        'Bây giờ mời thầy/cô và các bạn cùng nhìn thẳng xuống mặt trống. Ở chính giữa tâm là ngôi sao nổi 14 cánh bao quanh núm tròn – biểu tượng của Thần Mặt Trời. Giữa các cánh sao được lấp đầy bằng họa tiết lông công tinh tế. Với cư dân nông nghiệp lúa nước Văn Lang, ánh nắng Mặt Trời quyết định mùa màng, vì thế Mặt Trời luôn được đặt ở vị trí trang trọng nhất.',
+        'Nhìn thẳng xuống mặt trống, ở chính giữa tâm là ngôi sao nổi 14 cánh bao quanh núm tròn – biểu tượng của Thần Mặt Trời. Giữa các cánh sao được lấp đầy bằng họa tiết lông công tinh tế. Với cư dân nông nghiệp lúa nước Văn Lang, ánh nắng Mặt Trời quyết định mùa màng, vì thế Mặt Trời luôn được đặt ở vị trí trang trọng nhất.',
     },
     {
       id: 'scene',
@@ -235,7 +235,7 @@ export function buildSlides(info) {
         'Kho tư liệu lịch sử vô giá bằng đồng phản ánh toàn diện đời sống vật chất, tinh thần và kỹ thuật thời Văn Lang.',
       ],
       script:
-        'Tổng kết lại, Trống đồng Ngọc Lũ không chỉ là một nhạc khí dùng trong lễ hội hay hiệu lệnh chiến đấu, mà còn là biểu tượng quyền lực của thủ lĩnh và là một "cuốn bách khoa thư bằng đồng" ghi lại trọn vẹn đời sống, tín ngưỡng và tài hoa của tổ tiên thời dựng nước Văn Lang. Phần trình bày của nhóm chúng em đến đây là kết thúc. Em xin cảm ơn thầy/cô và các bạn đã lắng nghe!',
+        'Tổng kết lại, Trống đồng Ngọc Lũ không chỉ là một nhạc khí dùng trong lễ hội hay hiệu lệnh chiến đấu, mà còn là biểu tượng quyền lực của thủ lĩnh và là một "cuốn bách khoa thư bằng đồng" ghi lại trọn vẹn đời sống, tín ngưỡng và tài hoa của tổ tiên thời dựng nước Văn Lang.',
     },
   ];
 }

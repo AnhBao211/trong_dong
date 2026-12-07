@@ -3,143 +3,622 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trống đồng Ngọc Lũ 3D – Văn hóa Đông Sơn (Lịch sử 10)</title>
-  <meta name="description" content="Mô hình 3D Trống đồng Ngọc Lũ – Bảo vật Quốc gia thời Văn Lang – Âu Lạc. Dự án Lịch sử lớp 10 của Phạm Quang Hoạch, Nguyễn Anh Bảo, Nguyễn Khánh An Bình." />
-  <link rel="stylesheet" href="css/style.css" />
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "./lib/three.module.js"
-      }
-    }
-  </script>
+  <title>Trống đồng Ngọc Lũ – Văn hóa Đông Sơn (Dự án Lịch sử lớp 10)</title>
+  <meta name="description" content="Tư liệu bách khoa chi tiết và phòng trưng bày mô hình 3D Trống đồng Ngọc Lũ – Bảo vật Quốc gia thời Văn Lang – Âu Lạc. Nhóm thực hiện: Phạm Quang Hoạch, Nguyễn Anh Bảo, Nguyễn Khánh An Bình." />
+  <link rel="stylesheet" href="css/wiki.css" />
 </head>
 <body>
-  <!-- Màn hình chờ dựng mô hình 3D -->
-  <div id="loader">
-    <div class="loader-emblem" aria-hidden="true">
-      <svg viewBox="-50 -50 100 100">
-        <polygon points="0,-44 7,-14 19,-40 12,-10 34,-27 14,-3 43,-10 14,3 43,10 12,10 34,27 7,14 19,40 0,15 -19,40 -7,14 -34,27 -12,10 -43,10 -14,3 -43,-10 -14,-3 -34,-27 -12,-10 -19,-40 -7,-14" />
-        <circle cx="0" cy="0" r="10" />
-      </svg>
-    </div>
-    <h1>Trống đồng Ngọc Lũ · Mô hình 3D</h1>
-    <div id="loader-status">Đang khởi tạo cảnh 3D…</div>
-    <div class="loader-bar"><div id="loader-fill"></div></div>
-    <div id="loader-members" class="loader-members"></div>
-  </div>
+  <!-- Thanh điều hướng dính trên cùng -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#tong-quan">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="-50 -50 100 100">
+            <polygon points="0,-44 7,-14 19,-40 12,-10 34,-27 14,-3 43,-10 14,3 43,10 12,10 34,27 7,14 19,40 0,15 -19,40 -7,14 -34,27 -12,10 -43,10 -14,3 -43,-10 -14,-3 -34,-27 -12,-10 -19,-40 -7,-14" />
+            <circle cx="0" cy="0" r="10" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Trống đồng Ngọc Lũ</strong>
+          <span>Tư liệu Lịch sử lớp 10 · Văn hóa Đông Sơn</span>
+        </span>
+      </a>
 
-  <!-- Khung render WebGL -->
-  <div id="canvas-wrap"></div>
-
-  <!-- Lớp điểm chú thích 3D -->
-  <div id="hotspots-layer" aria-label="Điểm chú thích trên trống đồng"></div>
-
-  <!-- Tiêu đề & Nhóm thực hiện (Góc trái trên) -->
-  <header class="hud-header">
-    <div class="hud-badge">Dự án Lịch sử lớp 10 · Văn hóa Đông Sơn</div>
-    <h1 class="hud-title">Trống đồng Ngọc Lũ</h1>
-    <p class="hud-sub">Bảo vật Quốc gia · Thời Văn Lang – Âu Lạc (Heger I)</p>
-    <div class="hud-team">
-      <span>Nhóm thực hiện:</span> <span id="team-names" style="color:inherit;font-weight:400"></span>
+      <nav class="header-nav" aria-label="Điều hướng nhanh">
+        <a class="nav-link" href="#lich-su">Lịch sử</a>
+        <a class="nav-link" href="#cau-tao">Cấu tạo</a>
+        <a class="nav-link" href="#hoa-van">Hoa văn</a>
+        <a class="nav-link" href="#ky-thuat">Kỹ thuật đúc</a>
+        <a class="nav-link" href="#phan-loai">Phân loại</a>
+        <a class="btn btn-lacquer" href="mo-hinh-3d.html">Mô hình 3D ↗</a>
+      </nav>
     </div>
   </header>
 
-  <!-- Thanh công cụ góc phải trên -->
-  <nav class="hud-actions" aria-label="Công cụ chính">
-    <button id="btn-present" class="btn btn-primary" type="button">
-      ▶ <span id="btn-present-label">Thuyết trình</span>
-    </button>
-    <button id="btn-light" class="btn" type="button" title="Đổi ánh sáng bảo tàng / ánh sáng rõ">
-      ☀ <span class="lbl-hide">Ánh sáng</span>
-    </button>
-    <button id="btn-hotspots" class="btn active" type="button" title="Hiện / ẩn điểm chú thích 3D">
-      ◉ <span class="lbl-hide">Chú thích</span>
-    </button>
-    <button id="btn-info" class="btn" type="button" title="Thông số hiện vật và nguồn tham khảo">
-      ⓘ <span class="lbl-hide">Thông tin</span>
-    </button>
-    <button id="btn-export" class="btn" type="button" title="Xuất file mô hình 3D .glb">
-      ⬇ <span class="lbl-hide">.GLB</span>
-    </button>
-  </nav>
+  <!-- Khung 3 cột kiểu Wiki: Mục lục | Bài viết | Infobox -->
+  <div class="page-shell">
+    <!-- Cột trái: Mục lục dính -->
+    <aside class="toc-aside" aria-label="Mục lục bài viết">
+      <div class="toc-title">Mục lục</div>
+      <ul class="toc-list">
+        <li><a class="active" href="#tong-quan">1. Tổng quan &amp; Văn hóa Đông Sơn</a></li>
+        <li><a href="#lich-su">2. Lịch sử phát hiện</a></li>
+        <li><a href="#cau-tao">3. Cấu tạo &amp; Kích thước</a></li>
+        <li>
+          <a href="#hoa-van">4. Hệ thống hoa văn</a>
+          <ul class="toc-list toc-sub">
+            <li><a href="#mat-trong">4.1. Mặt trống (16 vành)</a></li>
+            <li><a href="#tang-than">4.2. Tang, thân &amp; quai trống</a></li>
+          </ul>
+        </li>
+        <li><a href="#ky-thuat">5. Hợp kim &amp; Kỹ thuật đúc</a></li>
+        <li><a href="#phan-loai">6. Phân loại Franz Heger</a></li>
+        <li><a href="#so-sanh">7. Các trống Đông Sơn tiêu biểu</a></li>
+        <li><a href="#y-nghia">8. Chức năng &amp; Ý nghĩa lịch sử</a></li>
+        <li><a href="#tham-khao">9. Tài liệu tham khảo &amp; Nhóm</a></li>
+      </ul>
 
-  <!-- Thanh chọn góc nhìn nhanh (Phía dưới) -->
-  <div class="cam-bar" role="toolbar" aria-label="Chọn góc nhìn">
-    <button class="btn active" type="button" data-view="hero">Tổng thể</button>
-    <button class="btn" type="button" data-view="face">Mặt trống</button>
-    <button class="btn" type="button" data-view="side">Tang &amp; Thân</button>
-    <button class="btn" type="button" data-view="handle">Quai trống</button>
-    <button class="btn" type="button" data-view="inside">Lòng trống</button>
-    <div class="cam-sep"></div>
-    <button id="btn-rotate" class="btn active" type="button" title="Tự động xoay trống">⟳ Tự xoay</button>
-  </div>
-
-  <!-- Bảng Thuyết trình (Bấm chuột để chuyển mục & hiện chữ tự đọc) -->
-  <aside id="pres-panel" class="pres-panel" aria-label="Bảng thuyết trình">
-    <div class="pres-top">
-      <div id="pres-tag" class="pres-tag">Phần 1 / 10</div>
-      <div class="pres-top-tools">
-        <button id="btn-font-dec" class="mini-btn" type="button" title="Giảm cỡ chữ">A−</button>
-        <button id="btn-font-inc" class="mini-btn" type="button" title="Tăng cỡ chữ">A+</button>
-        <button id="btn-pres-close" class="mini-btn" type="button" title="Đóng bảng thuyết trình (Esc)">✕</button>
+      <div class="toc-cta-box">
+        <p>Quan sát trống đồng xoay 360° trong phòng trưng bày bảo tàng kèm hướng dẫn tham quan 10 điểm chi tiết.</p>
+        <a class="btn btn-lacquer" href="mo-hinh-3d.html">Mở mô hình 3D</a>
       </div>
-    </div>
-    <div class="pres-progress"><div id="pres-progress-fill"></div></div>
-    <div id="pres-steps" class="pres-steps" aria-label="Chọn phần thuyết trình"></div>
+    </aside>
 
-    <div id="pres-body" class="pres-body">
-      <h2 id="pres-title"></h2>
-      <div class="pres-section-label">Ý chính trình chiếu</div>
-      <ul id="pres-points" class="pres-points"></ul>
+    <!-- Cột giữa: Bài viết bách khoa chi tiết -->
+    <main class="article-main">
+      <div class="breadcrumb">
+        Lịch sử lớp 10 <span>›</span> Văn minh Văn Lang – Âu Lạc <span>›</span> Bảo vật Quốc gia
+      </div>
 
-      <div id="script-box" class="script-box">
-        <div class="script-header">
-          <div class="pres-section-label" style="margin-bottom:0;color:var(--gold)">Lời thuyết trình (Đọc trực tiếp)</div>
-          <button id="btn-toggle-script" class="mini-btn" type="button">Ẩn lời đọc</button>
+      <div class="article-head" id="tong-quan">
+        <h1>Trống đồng Ngọc Lũ</h1>
+        <p class="article-subtitle">Bảo vật Quốc gia · Đỉnh cao nghệ thuật đúc đồng văn hóa Đông Sơn</p>
+        <div class="article-meta-bar">
+          <span class="meta-pill">Bảo vật Quốc gia (2012)</span>
+          <span>Loại I Heger (H1)</span>
+          <span>·</span>
+          <span>Nhóm thực hiện: <strong>Phạm Quang Hoạch</strong>, <strong>Nguyễn Anh Bảo</strong>, <strong>Nguyễn Khánh An Bình</strong></span>
         </div>
-        <p id="pres-script"></p>
-      </div>
-    </div>
-
-    <div class="pres-nav">
-      <button id="btn-prev" class="btn btn-prev" type="button">◂ Trước</button>
-      <button id="btn-next" class="btn btn-primary btn-next" type="button">Tiếp theo ▸</button>
-    </div>
-    <div class="pres-hint">Bấm nút, bấm vào số trên trống 3D, hoặc dùng phím ← → / Space</div>
-  </aside>
-
-  <!-- Hộp thoại Thông tin hiện vật & Nguồn tham khảo -->
-  <div id="info-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
-    <div class="modal">
-      <div class="modal-head">
-        <h2 id="modal-heading">Hồ sơ hiện vật &amp; Nhóm thực hiện</h2>
-        <button id="btn-modal-close" class="mini-btn" type="button">Đóng ✕</button>
       </div>
 
-      <div id="spec-list" class="spec-grid"></div>
+      <!-- Mục lục thu gọn trên màn hình nhỏ -->
+      <details id="mobile-toc" class="mobile-toc">
+        <summary>Mục lục bài viết</summary>
+        <ul class="toc-list">
+          <li><a href="#tong-quan">1. Tổng quan &amp; Văn hóa Đông Sơn</a></li>
+          <li><a href="#lich-su">2. Lịch sử phát hiện</a></li>
+          <li><a href="#cau-tao">3. Cấu tạo &amp; Kích thước</a></li>
+          <li><a href="#hoa-van">4. Hệ thống hoa văn</a></li>
+          <li><a href="#ky-thuat">5. Hợp kim &amp; Kỹ thuật đúc</a></li>
+          <li><a href="#phan-loai">6. Phân loại Franz Heger</a></li>
+          <li><a href="#so-sanh">7. Các trống Đông Sơn tiêu biểu</a></li>
+          <li><a href="#y-nghia">8. Chức năng &amp; Ý nghĩa lịch sử</a></li>
+          <li><a href="#tham-khao">9. Tài liệu tham khảo &amp; Nhóm</a></li>
+        </ul>
+      </details>
 
-      <h3>Thành viên thực hiện (Lịch sử lớp 10)</h3>
-      <ul id="modal-members"></ul>
+      <!-- Đoạn mở đầu kiểu Wikipedia -->
+      <section class="wiki-section">
+        <p class="lead-para">
+          <strong>Trống đồng Ngọc Lũ</strong> (hay <em>Ngọc Lũ I</em>) là một trong những chiếc trống đồng cổ có
+          kích thước lớn, hình dáng cân đối và hệ thống hoa văn hoàn mỹ bậc nhất của nền
+          <strong>văn hóa Đông Sơn</strong>, có niên đại cách ngày nay khoảng <strong>2.000 – 2.500 năm</strong>
+          (từ khoảng thế kỷ VII TCN đến thế kỷ I SCN), gắn liền với thời đại các Vua Hùng dựng nước
+          <strong>Văn Lang – Âu Lạc</strong>. Hiện vật đang được lưu giữ tại
+          <strong>Bảo tàng Lịch sử Quốc gia</strong> (Hà Nội) và được công nhận là
+          <strong>Bảo vật Quốc gia</strong> ngay trong đợt đầu tiên năm 2012.
+        </p>
 
-      <h3>Kỹ thuật dựng mô hình 3D</h3>
-      <p>
-        Mô hình được dựng bằng công nghệ WebGL (Three.js) theo đúng tỉ lệ hiện vật Trống đồng Ngọc Lũ
-        (mặt Ø 79,3 cm, cao 63 cm, chân ~80 cm). Hệ thống 16 vành hoa văn mặt trống (sao 14 cánh, nhà sàn,
-        giã gạo, đánh trống, hươu, chim Lạc), 6 thuyền chiến trên tang, 8 ô chiến binh trên thân và 4 đôi
-        quai bện thừng được chuyển thành bản đồ độ cao để đúc nổi trực tiếp trên lưới 3D kết hợp vật liệu
-        đồng thau có lớp gỉ xanh (patina) tự nhiên.
-      </p>
+        <p>
+          Nền văn hóa Đông Sơn được phát hiện lần đầu tiên vào mùa hè năm <strong>1924</strong> tại làng Đông Sơn
+          bên bờ sông Mã (nay thuộc phường Hàm Rồng, thành phố Thanh Hóa), và đến năm <strong>1934</strong> được
+          nhà khảo cổ học người Áo Robert Heine-Geldern chính thức đặt tên. Phân bố tập trung tại lưu vực ba con sông
+          lớn là sông Hồng, sông Mã và sông Cả, văn hóa Đông Sơn đánh dấu đỉnh cao của thời đại đồ đồng – sơ kỳ đồ sắt
+          ở Việt Nam. Trong kho tàng hàng trăm hiện vật trống đồng loại I Heger phát hiện ở Đông Nam Á,
+          <strong>Việt Nam là quốc gia tìm thấy số lượng lớn nhất</strong>, và trống Ngọc Lũ được giới nghiên cứu
+          xem là chiếc trống tiêu biểu nhất.
+        </p>
 
-      <h3>Nguồn tư liệu tham khảo</h3>
-      <ul id="modal-sources"></ul>
+        <!-- Khối nổi bật mở phòng trưng bày 3D -->
+        <div class="showcase-card">
+          <div class="showcase-media">
+            <img src="img/drum-hero.jpg" alt="Mô hình 3D Trống đồng Ngọc Lũ trong phòng trưng bày bảo tàng" />
+            <span class="showcase-badge">Phòng trưng bày 3D tương tác</span>
+          </div>
+          <div class="showcase-body">
+            <div class="showcase-eyebrow">Trải nghiệm mô hình 3D</div>
+            <h2>Khám phá Trống đồng Ngọc Lũ trong không gian bảo tàng 3D</h2>
+            <p>
+              Xoay tự do 360°, phóng cận cảnh 16 vành hoa văn đúc nổi, 6 thuyền chiến, 4 đôi quai bện thừng,
+              xem lòng trống rỗng và theo dõi hành trình tham quan 10 điểm thuyết minh chi tiết.
+            </p>
+            <div class="showcase-actions">
+              <a class="btn btn-gold" href="mo-hinh-3d.html">Mở mô hình 3D ↗</a>
+              <a class="btn btn-dark-outline" href="mo-hinh-3d.html?slide=1">▶ Tham quan 10 điểm</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mục 2: Lịch sử phát hiện -->
+      <section class="wiki-section" id="lich-su">
+        <h2>
+          2. Lịch sử phát hiện &amp; Hành trình về Bảo tàng
+          <a class="sec-3d-link" href="mo-hinh-3d.html?slide=2">Xem trong 3D ↗</a>
+        </h2>
+        <p>
+          Tên gọi <em>“Ngọc Lũ”</em> không phải nơi trống được đào thấy ban đầu, mà gắn với ngôi đình làng đã gìn giữ
+          hiện vật suốt gần một thập kỷ trước khi trống được đưa vào bảo tàng.
+        </p>
+
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-year">Khoảng năm 1893 – 1894 · Phát hiện tại Như Trác</div>
+            <p>
+              Trong lúc dân phu đi đắp đê sông Hồng tại bãi cát bồi thuộc xã <strong>Như Trác</strong>, huyện Nam Xang
+              (nay là huyện Lý Nhân, tỉnh Hà Nam), hai người dân là ông Nguyễn Văn Y và Nguyễn Văn Túc đã đào thấy
+              chiếc trống nằm ở độ sâu khoảng <strong>2 mét</strong> dưới lòng đất.
+            </p>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">Cuối thế kỷ XIX · Rước về đình làng Ngọc Lũ</div>
+            <p>
+              Lo ngại cổ vật bị thất lạc, người dân đã bí mật đưa trống về cúng vào đình làng
+              <strong>Ngọc Lũ</strong> (huyện Bình Lục, tỉnh Hà Nam) làm đồ tế tự. Từ đây chiếc trống mang tên
+              <em>Trống đồng Ngọc Lũ</em>.
+            </p>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">Năm 1902 · Đấu xảo Hà Nội</div>
+            <p>
+              Trống được đem ra trưng bày tại cuộc Đấu xảo (Hội chợ triển lãm quốc tế) ở Hà Nội, lập tức thu hút sự chú ý
+              đặc biệt của giới nghiên cứu khảo cổ học phương Tây.
+            </p>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">Tháng 4 năm 1903 · Viện Viễn Đông Bác Cổ mua lại</div>
+            <p>
+              <strong>Trường Viễn Đông Bác Cổ</strong> (École Française d'Extrême-Orient – EFEO) mua lại chiếc trống
+              với giá <strong>550 đồng bạc Đông Dương</strong>, đưa về lưu giữ tại Bảo tàng Louis Finot
+              (nay là <strong>Bảo tàng Lịch sử Quốc gia Việt Nam</strong>, Hà Nội).
+            </p>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">Ngày 01/10/2012 · Công nhận Bảo vật Quốc gia</div>
+            <p>
+              Thủ tướng Chính phủ ban hành <strong>Quyết định số 1426/QĐ-TTg</strong> công nhận Trống đồng Ngọc Lũ
+              là <strong>Bảo vật Quốc gia</strong> thuộc đợt công nhận đầu tiên của Việt Nam.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mục 3: Cấu tạo & Kích thước -->
+      <section class="wiki-section" id="cau-tao">
+        <h2>
+          3. Cấu tạo hình khối &amp; Kích thước chuẩn
+          <a class="sec-3d-link" href="mo-hinh-3d.html?slide=3">Xem cấu tạo trong 3D ↗</a>
+        </h2>
+        <p>
+          Trống đồng Ngọc Lũ thuộc <strong>loại I Heger (H1)</strong> – kiểu dáng cổ điển và cân đối nhất của trống đồng
+          Đông Sơn. Trống có <strong>đường kính mặt 79,3 cm</strong>, <strong>đường kính chân khoảng 80 cm</strong>,
+          <strong>chiều cao 63 cm</strong> và <strong>trọng lượng xấp xỉ 86 kg</strong>. Bề mặt phủ lớp gỉ đồng cổ
+          (<em>patina</em>) màu xanh xám pha ánh đồng thau ấm tự nhiên.
+        </p>
+
+        <figure class="wiki-figure">
+          <img src="img/drum-side.jpg" data-zoom data-caption="Góc nhìn ngang mô hình 3D Trống đồng Ngọc Lũ: thể hiện rõ tỉ lệ 3 phần tang phình – thân trụ – chân choãi." alt="Góc nhìn ngang Trống đồng Ngọc Lũ với 3 phần tang, thân, chân" />
+          <figcaption>
+            <span>Dáng ngang trống đồng Ngọc Lũ theo tỉ lệ chuẩn (mặt Ø 79,3 cm · cao 63 cm · chân ~80 cm).</span>
+            <a class="btn btn-subtle" href="mo-hinh-3d.html?view=side">Xoay góc ngang 3D ↗</a>
+          </figcaption>
+        </figure>
+
+        <div class="parts-grid">
+          <div class="part-card">
+            <h4>Mặt &amp; Tang trống</h4>
+            <p>
+              Mặt trống phẳng, hơi chờm ra ngoài mép tang. Phần <strong>tang</strong> phình tròn đều, cong mềm mại xuống
+              eo trống; đây là vị trí khắc 6 thuyền chiến lớn nối đuôi nhau.
+            </p>
+          </div>
+          <div class="part-card">
+            <h4>Thân &amp; 4 đôi quai</h4>
+            <p>
+              Phần <strong>thân</strong> thu gọn thành hình trụ thẳng, chia ô chữ nhật khắc chiến binh.
+              <strong>4 đôi quai kép</strong> (8 quai) gắn cân xứng giữa tang và thân, trang trí văn bện thừng.
+            </p>
+          </div>
+          <div class="part-card">
+            <h4>Chân &amp; Lòng trống</h4>
+            <p>
+              Phần <strong>chân</strong> loe rộng hình nón cụt tạo thế đứng vững chãi, để trơn không hoa văn.
+              <strong>Lòng trống rỗng</strong> đóng vai trò hộp cộng hưởng khuếch đại tiếng trống vang xa.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mục 4: Hệ thống hoa văn -->
+      <section class="wiki-section" id="hoa-van">
+        <h2>
+          4. Hệ thống hoa văn trang trí
+          <a class="sec-3d-link" href="mo-hinh-3d.html?view=face">Soi mặt trống 3D ↗</a>
+        </h2>
+        <p>
+          Giá trị nghệ thuật và sử học lớn nhất của trống đồng Ngọc Lũ nằm ở hệ thống hoa văn đúc nổi dày đặc,
+          sắc sảo trên cả mặt, tang và thân trống. Tất cả các hình tượng hiện thực (người, hươu, chim Lạc) trên mặt
+          trống đều <strong>chuyển động theo chiều ngược chiều kim đồng hồ</strong> – đặc trưng quan trọng của tư duy
+          thẩm mỹ và vũ trụ quan người Việt cổ.
+        </p>
+
+        <h3 id="mat-trong">4.1. Mặt trống: Ngôi sao 14 cánh và 16 vành hoa văn đồng tâm</h3>
+        <p>
+          Chính giữa mặt trống là khối u tròn (núm đánh trống) với <strong>ngôi sao nổi 14 cánh</strong> tượng trưng cho
+          <strong>Thần Mặt Trời</strong> – nguồn sáng và sức sống của cư dân nông nghiệp lúa nước. Xen kẽ giữa các
+          cánh sao là họa tiết hình <strong>lông công</strong> (tam giác lồng có mắt tròn). Bao quanh ngôi sao là
+          <strong>16 vành hoa văn đồng tâm</strong>, xen kẽ hài hòa giữa các vành hình học và các vành hiện thực:
+        </p>
+
+        <figure class="wiki-figure">
+          <img src="img/drum-face.jpg" data-zoom data-caption="Mặt trống đồng Ngọc Lũ nhìn thẳng từ trên xuống: tâm sao 14 cánh và 16 vành hoa văn đồng tâm đúc nổi." alt="Mặt trống đồng Ngọc Lũ với ngôi sao 14 cánh và 16 vành hoa văn" />
+          <figcaption>
+            <span>Toàn cảnh mặt trống Ngọc Lũ: ngôi sao 14 cánh ở tâm, vành sinh hoạt, vành hươu và vành 18 chim Lạc.</span>
+            <a class="btn btn-subtle" href="mo-hinh-3d.html?slide=4">Xem ngôi sao 14 cánh 3D ↗</a>
+          </figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="wiki-table">
+            <thead>
+              <tr>
+                <th>Khu vực (từ tâm ra rìa)</th>
+                <th>Nội dung họa tiết tiêu biểu</th>
+                <th>Ý nghĩa &amp; Xem 3D</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-highlight">
+                <td><strong>Tâm mặt trống</strong></td>
+                <td>Núm tròn nổi, <strong>ngôi sao 14 cánh</strong> sắc nét; xen kẽ họa tiết lông công.</td>
+                <td>Tín ngưỡng thờ Mặt Trời. <a href="mo-hinh-3d.html?slide=4">Soi 3D ↗</a></td>
+              </tr>
+              <tr>
+                <td><strong>Vành hình học trong</strong></td>
+                <td>Các đường chỉ nổi, vạch răng lược ngắn, dải <strong>vòng tròn đồng tâm có tiếp tuyến</strong>.</td>
+                <td>Tạo nhịp điệu và phân tách không gian các vành hiện thực.</td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>Vành sinh hoạt cộng đồng</strong><br /><em>(vành hiện thực chính)</em></td>
+                <td>Chia 2 nửa đối xứng: <strong>nhà sàn mái cong hình thuyền</strong> có cầu thang, nhà mái vòm, cảnh đôi nam nữ <strong>giã gạo chày đôi</strong>, cảnh <strong>đánh dàn 4 trống đồng</strong> trên sàn gỗ, đoàn người hóa trang mũ lông chim thổi khèn, múa rìu và giáo.</td>
+                <td>Bức tranh sống động về lễ hội cầu mùa và đời sống làng xã Lạc Việt. <a href="mo-hinh-3d.html?slide=5">Soi 3D ↗</a></td>
+              </tr>
+              <tr>
+                <td><strong>Vành hình học giữa</strong></td>
+                <td>Răng lược, vòng tròn đồng tâm có chấm giữa và tiếp tuyến.</td>
+                <td>Họa tiết đặc trưng nhận diện văn hóa Đông Sơn.</td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>Vành Hươu &amp; Chim</strong></td>
+                <td>Từng cặp <strong>hươu đực (có sừng nhánh)</strong> và hươu cái nối đuôi nhau, xen kẽ các con chim mỏ ngắn đang bay ngược chiều kim đồng hồ.</td>
+                <td>Thiên nhiên trù phú và ước vọng sinh sôi, hòa hợp vạn vật. <a href="mo-hinh-3d.html?slide=6">Soi 3D ↗</a></td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>Vành Chim Lạc</strong><br /><em>(vành rộng ngoài cùng)</em></td>
+                <td><strong>18 con chim Lạc</strong> mỏ dài, mào dài bay về sau, cánh sải rộng, đuôi dài xen kẽ các con chim đứng mỏ dài.</td>
+                <td>Biểu tượng vật tổ thiêng liêng và khát vọng vươn cao của tổ tiên người Việt. <a href="mo-hinh-3d.html?slide=7">Soi 3D ↗</a></td>
+              </tr>
+              <tr>
+                <td><strong>Vành rìa ngoài</strong></td>
+                <td>Các dải răng lược, vòng tròn tiếp tuyến và băng hoa văn <strong>chữ V (xương cá)</strong> viền sát mép mặt trống.</td>
+                <td>Khung viền hoàn thiện bố cục tròn đều của mặt trống.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="tang-than">4.2. Hoa văn trên Tang trống, Thân trống và 4 đôi quai</h3>
+        <p>
+          Không dừng lại ở mặt trống, nghệ nhân Đông Sơn còn biến toàn bộ tang và thân trống thành trường cảnh sử thi:
+        </p>
+        <ul>
+          <li>
+            <strong>Tang trống (6 thuyền chiến):</strong> Chạy quanh phần tang phình tròn là <strong>6 chiếc thuyền lớn</strong>
+            nối đuôi nhau, mũi thuyền uốn cong tạo hình đầu chim, đuôi thuyền xoè lông. Trên mỗi thuyền có người cầm lái
+            với mái chèo dài, các chiến binh đội mũ lông chim cầm rìu, giáo, khiên, cung tên và một sàn nhỏ đặt trống đồng
+            ở giữa thuyền; xen giữa các thuyền là hình chim đứng và cá.
+          </li>
+          <li>
+            <strong>Thân trống (8 ô chiến binh):</strong> Phần thân hình trụ chia thành các ô chữ nhật đứng, ngăn cách bởi
+            những dải hoa văn xương cá dọc; trong mỗi ô khắc hình chiến binh đội mũ lông chim múa vũ khí.
+          </li>
+          <li>
+            <strong>4 đôi quai kép (8 quai):</strong> Gắn cân xứng quanh eo trống nối tang với thân, bề mặt đúc nổi dày
+            hoa văn <strong>bện thừng (bông lúa)</strong> sắc nét, dùng để luồn dây khiêng hoặc treo trống trong nghi lễ.
+          </li>
+        </ul>
+
+        <div class="fig-grid-2">
+          <figure class="wiki-figure">
+            <img src="img/drum-boats.jpg" data-zoom data-caption="Cận cảnh tang trống đồng Ngọc Lũ: thuyền chiến mũi đầu chim chở chiến binh đội mũ lông chim và trống đồng đặt giữa thuyền." alt="Cận cảnh thuyền chiến trên tang trống đồng Ngọc Lũ" />
+            <figcaption>
+              <span>Thuyền chiến Đông Sơn trên tang trống.</span>
+              <a class="btn btn-subtle" href="mo-hinh-3d.html?slide=8">Xem trong 3D ↗</a>
+            </figcaption>
+          </figure>
+          <figure class="wiki-figure">
+            <img src="img/drum-handles.jpg" data-zoom data-caption="Cận cảnh đôi quai kép hoa văn bện thừng và các ô chiến binh hóa trang lông chim trên thân trống." alt="Cận cảnh quai bện thừng và chiến binh thân trống" />
+            <figcaption>
+              <span>Quai kép bện thừng &amp; chiến binh thân trống.</span>
+              <a class="btn btn-subtle" href="mo-hinh-3d.html?slide=9">Xem trong 3D ↗</a>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Mục 5: Hợp kim & Kỹ thuật đúc -->
+      <section class="wiki-section" id="ky-thuat">
+        <h2>5. Thành phần hợp kim &amp; Kỹ thuật đúc đồng Đông Sơn</h2>
+        <p>
+          Để đúc liền khối một chiếc trống lớn nặng khoảng 86 kg, thành mỏng đều mà hàng nghìn nét hoa văn cực mảnh
+          vẫn nổi sắc nét, người Việt cổ đã làm chủ trình độ luyện kim và chế tạo khuôn ở mức thượng thừa:
+        </p>
+        <ul>
+          <li>
+            <strong>Hợp kim đồng – thiếc – chì (Cu – Sn – Pb):</strong> Đồng đỏ là thành phần chủ đạo. Người thợ pha
+            thêm <strong>thiếc (Sn)</strong> để hạ nhiệt độ nóng chảy, tăng độ cứng và tạo âm thanh vang vọng; đồng thời
+            pha thêm <strong>chì (Pb)</strong> để tăng độ chảy loãng của kim loại lỏng, giúp hợp kim len kín vào mọi chi
+            tiết hoa văn li ti và hạn chế bọt khí.
+          </li>
+          <li>
+            <strong>Kỹ thuật khuôn ghép nhiều phần &amp; đúc sáp mất hình:</strong> Nghệ nhân tạo khuôn ngoài bằng đất
+            nung ghép từ nhiều mang (khuôn mặt, khuôn tang – thân) kết hợp lõi trong có con kê định vị độ dày thành trống.
+            Hoa văn được khắc tỉ mỉ trên khuôn âm bản hoặc lớp sáp trước khi nung nóng khuôn và rót đồng nóng chảy một lần.
+          </li>
+        </ul>
+
+        <div class="callout">
+          <strong>Dấu ấn kỹ thuật trên hiện vật:</strong> Khi quan sát gần phần thân và lòng trống trong thực tế, các nhà
+          khảo cổ vẫn nhận ra đường gờ mỏng chạy dọc vị trí tiếp giáp mang khuôn và dấu vết các con kê đồng — bằng chứng
+          trực tiếp cho quy trình đúc khuôn ghép bậc thầy cách đây hơn hai nghìn năm.
+        </div>
+      </section>
+
+      <!-- Mục 6: Phân loại Franz Heger -->
+      <section class="wiki-section" id="phan-loai">
+        <h2>6. Phân loại trống đồng theo Franz Heger (1902)</h2>
+        <p>
+          Năm <strong>1902</strong>, nhà dân tộc học người Áo <strong>Franz Heger</strong> (1853–1931) công bố công trình
+          kinh điển <em>Alte Metalltrommeln aus Südost-Asien</em> (<em>Những chiếc trống kim khí cổ ở Đông Nam Á</em>)
+          dựa trên khảo sát <strong>165 chiếc trống đồng</strong>, phân chia thành <strong>4 loại chính (Heger I – IV)</strong>.
+          Hệ thống này đến nay vẫn là chuẩn phân loại quốc tế trong khảo cổ học:
+        </p>
+
+        <div class="table-wrap">
+          <table class="wiki-table">
+            <thead>
+              <tr>
+                <th>Loại</th>
+                <th>Đặc điểm hình dáng &amp; hoa văn</th>
+                <th>Niên đại / Đại diện tiêu biểu</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-highlight">
+                <td><strong>Loại I (Heger I)</strong></td>
+                <td>Cổ nhất, lớn và cân đối nhất; chia rõ 3 phần (tang, thân, chân); mặt hơi chờm ra ngoài; hoa văn hiện thực sống động (ngôi sao, nhà sàn, người lông chim, thuyền, chim Lạc).</td>
+                <td>Văn hóa Đông Sơn (TK VII TCN – TK I SCN). <strong>Ngọc Lũ</strong>, Hoàng Hạ, Cổ Loa, Sông Đà.</td>
+              </tr>
+              <tr>
+                <td><strong>Loại II (Heger II)</strong></td>
+                <td>Thân trụ hoặc thu dần, mặt chờm mạnh ra khỏi tang; thường có các <strong>tượng cóc</strong> đúc nổi trên rìa mặt trống; hoa văn thiên về hình học.</td>
+                <td>Muộn hơn Đông Sơn (nhiều ở Bắc Bộ, Bắc Trung Bộ, Nam Trung Quốc, Lào, Thái Lan).</td>
+              </tr>
+              <tr>
+                <td><strong>Loại III (Heger III)</strong></td>
+                <td>Dáng cao, thân hình ống mảnh, mặt chờm và có tượng cóc; hoa văn cách điệu hóa cao.</td>
+                <td>Phổ biến ở vùng dân tộc thiểu số Myanmar, Lào, Tây Nam Trung Quốc và Tây Nguyên.</td>
+              </tr>
+              <tr>
+                <td><strong>Loại IV (Heger IV)</strong></td>
+                <td>Kích thước nhỏ, thấp lùn, mặt phẳng gần khớp với mép tang, <strong>không có tượng cóc</strong>, hoa văn đơn giản hơn.</td>
+                <td>Giai đoạn muộn, gắn với một số cộng đồng dân tộc thiểu số (như người Lô Lô ở Việt Nam).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Mục 7: Đối chiếu các trống tiêu biểu -->
+      <section class="wiki-section" id="so-sanh">
+        <h2>7. Đối chiếu với các trống đồng Đông Sơn tiêu biểu khác</h2>
+        <p>
+          Cùng nhóm đỉnh cao Heger I với trống Ngọc Lũ còn có nhiều bảo vật nổi tiếng giúp minh chứng sự phát triển rực rỡ
+          và lan tỏa rộng khắp của văn minh sông Hồng:
+        </p>
+
+        <div class="table-wrap">
+          <table class="wiki-table">
+            <thead>
+              <tr>
+                <th>Hiện vật</th>
+                <th>Phát hiện</th>
+                <th>Đặc điểm nổi bật</th>
+                <th>Nơi lưu giữ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-highlight">
+                <td><strong>Trống đồng Ngọc Lũ</strong></td>
+                <td>1893 · Như Trác, Lý Nhân, Hà Nam</td>
+                <td>Mặt Ø 79,3 cm, cao 63 cm, nặng ~86 kg; <strong>sao 14 cánh</strong>, 16 vành hoa văn tinh xảo nhất.</td>
+                <td>Bảo tàng Lịch sử Quốc gia (Bảo vật QG 2012)</td>
+              </tr>
+              <tr>
+                <td><strong>Trống đồng Hoàng Hạ</strong></td>
+                <td>Tháng 3/1937 · Phú Xuyên, Hà Nội</td>
+                <td>Mặt Ø 78,5 cm, cao 61,5 cm; <strong>sao 16 cánh</strong>, hoa văn rất gần Ngọc Lũ.</td>
+                <td>Bảo tàng Lịch sử Quốc gia (Bảo vật QG 2012)</td>
+              </tr>
+              <tr>
+                <td><strong>Trống đồng Cổ Loa</strong></td>
+                <td>1982 · Mả Tre, Đông Anh, Hà Nội</td>
+                <td>Trống loại lớn, chôn ngửa, bên trong chứa <strong>gần 200 hiện vật đồng</strong> (lưỡi cày, rìu, mũi tên…).</td>
+                <td>Bảo tàng Hà Nội (Bảo vật QG 2015)</td>
+              </tr>
+              <tr>
+                <td><strong>Trống đồng Sông Đà (Moulié)</strong></td>
+                <td>Thời Pháp thuộc · Lưu vực sông Đà</td>
+                <td>Một trong những trống Heger I đẹp bậc nhất, từng mang tên nhà sưu tập Moulié.</td>
+                <td>Bảo tàng Guimet (Paris, Pháp)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Mục 8: Ý nghĩa lịch sử -->
+      <section class="wiki-section" id="y-nghia">
+        <h2>
+          8. Chức năng, Ý nghĩa lịch sử &amp; Giá trị di sản
+          <a class="sec-3d-link" href="mo-hinh-3d.html?slide=10">Xem tổng kết 3D ↗</a>
+        </h2>
+        <ul>
+          <li>
+            <strong>Nhạc khí thiêng trong sinh hoạt cộng đồng:</strong> Tiếng trống đồng vang rền được dùng trong lễ hội
+            cầu mưa, lễ cầu mùa, nghi thức tế lễ tổ tiên và cả làm hiệu lệnh tập hợp quân sĩ khi bảo vệ làng bản, đất nước.
+          </li>
+          <li>
+            <strong>Biểu tượng quyền lực và uy tín:</strong> Việc chế tác một chiếc trống cỡ lớn đòi hỏi nguồn nguyên liệu
+            đồng dồi dào, đội ngũ thợ đúc chuyên môn hóa và tổ chức xã hội chặt chẽ; vì vậy trống đồng là vật biểu trưng
+            uy quyền của các thủ lĩnh, Lạc tướng thời Hùng Vương – An Dương Vương.
+          </li>
+          <li>
+            <strong>“Bách khoa thư bằng đồng” của người Việt cổ:</strong> Khi chưa có chữ viết phổ biến, chính những vành
+            hoa văn trên trống Ngọc Lũ đã lưu giữ trọn vẹn ký ức lịch sử về kiến trúc nhà sàn, trang phục lông chim, vũ khí,
+            thuyền chiến, lễ hội âm nhạc và thế giới tâm linh của tổ tiên thời dựng nước Văn Lang.
+          </li>
+        </ul>
+
+        <!-- Lời kêu gọi cuối bài mở mô hình 3D -->
+        <div class="callout" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+          <div>
+            <strong>Sẵn sàng bước vào phòng trưng bày?</strong> Quan sát trực quan từng hoa văn đúc nổi và khám phá
+            hành trình tham quan 10 điểm trên mô hình 3D.
+          </div>
+          <a class="btn btn-lacquer" href="mo-hinh-3d.html">Mở mô hình 3D ngay ↗</a>
+        </div>
+      </section>
+
+      <!-- Mục 9: Tài liệu tham khảo & Nhóm thực hiện -->
+      <section class="wiki-section" id="tham-khao">
+        <h2>9. Tài liệu tham khảo &amp; Nhóm thực hiện</h2>
+        <ol class="ref-list">
+          <li>Bảo tàng Lịch sử Quốc gia Việt Nam – <em>Hồ sơ Bảo vật Quốc gia: Trống đồng Ngọc Lũ</em> (<a href="https://baotanglichsu.vn" target="_blank" rel="noopener">baotanglichsu.vn</a>).</li>
+          <li>Cục Di sản văn hóa (Bộ Văn hóa, Thể thao và Du lịch) – <em>Danh mục Bảo vật Quốc gia đợt 1 (Quyết định 1426/QĐ-TTg ngày 01/10/2012)</em> (<a href="https://dsvh.gov.vn" target="_blank" rel="noopener">dsvh.gov.vn</a>).</li>
+          <li>Sách giáo khoa <em>Lịch sử lớp 10</em> – Chủ đề <em>Một số nền văn minh trên đất nước Việt Nam trước năm 1858: Văn minh Văn Lang – Âu Lạc</em>.</li>
+          <li>Franz Heger (1902), <em>Alte Metalltrommeln aus Südost-Asien</em> (Leipzig).</li>
+          <li>Viện Khảo cổ học Việt Nam – <em>Trống đồng Đông Sơn</em>, NXB Khoa học Xã hội.</li>
+        </ol>
+
+        <div class="team-box">
+          <div>
+            <h3>Dự án Lịch sử lớp 10 · Nhóm thực hiện</h3>
+            <p><strong>Phạm Quang Hoạch</strong> · <strong>Nguyễn Anh Bảo</strong> · <strong>Nguyễn Khánh An Bình</strong></p>
+          </div>
+          <a class="btn btn-outline" href="mo-hinh-3d.html?slide=1">▶ Bắt đầu tham quan 3D</a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Cột phải: Infobox Wikipedia (Hồ sơ hiện vật) -->
+    <aside class="infobox" aria-label="Hồ sơ hiện vật Trống đồng Ngọc Lũ">
+      <div class="infobox-head">
+        <h2>Trống đồng Ngọc Lũ</h2>
+        <p>Bảo vật Quốc gia Việt Nam</p>
+      </div>
+      <div class="infobox-photo">
+        <img src="img/drum-hero.jpg" data-zoom data-caption="Mô hình 3D Trống đồng Ngọc Lũ đặt trên bục trưng bày sơn mài." alt="Trống đồng Ngọc Lũ (mô hình 3D)" />
+        <div class="infobox-photo-cap">Mô hình 3D dựng theo hiện vật tại Bảo tàng Lịch sử Quốc gia</div>
+      </div>
+      <div class="infobox-cta">
+        <a class="btn btn-lacquer" href="mo-hinh-3d.html">Khám phá mô hình 3D ↗</a>
+        <a class="btn btn-outline" href="mo-hinh-3d.html?slide=1">▶ Tham quan có thuyết minh (10 điểm)</a>
+      </div>
+      <table class="infobox-table">
+        <tbody>
+          <tr>
+            <th>Phân loại</th>
+            <td>Loại I Heger (H1)</td>
+          </tr>
+          <tr>
+            <th>Nền văn hóa</th>
+            <td>Văn hóa Đông Sơn (Văn Lang – Âu Lạc)</td>
+          </tr>
+          <tr>
+            <th>Niên đại</th>
+            <td>Khoảng 2.000 – 2.500 năm trước (TK VII TCN – TK I SCN)</td>
+          </tr>
+          <tr>
+            <th>Chất liệu</th>
+            <td>Hợp kim đồng – thiếc – chì (patina xanh xám)</td>
+          </tr>
+          <tr>
+            <th>Đường kính mặt</th>
+            <td>79,3 cm</td>
+          </tr>
+          <tr>
+            <th>Đường kính chân</th>
+            <td>~80 cm</td>
+          </tr>
+          <tr>
+            <th>Chiều cao</th>
+            <td>63 cm</td>
+          </tr>
+          <tr>
+            <th>Trọng lượng</th>
+            <td>~86 kg</td>
+          </tr>
+          <tr>
+            <th>Hoa văn chính</th>
+            <td>Sao 14 cánh, 16 vành mặt trống, 18 chim Lạc, 6 thuyền chiến, 4 đôi quai kép</td>
+          </tr>
+          <tr>
+            <th>Phát hiện</th>
+            <td>Năm 1893 – 1894, xã Như Trác, Lý Nhân, Hà Nam</td>
+          </tr>
+          <tr>
+            <th>Lưu giữ</th>
+            <td>Bảo tàng Lịch sử Quốc gia (Hà Nội)</td>
+          </tr>
+          <tr>
+            <th>Công nhận</th>
+            <td>Bảo vật Quốc gia đợt 1 (01/10/2012)</td>
+          </tr>
+        </tbody>
+      </table>
+    </aside>
+  </div>
+
+  <!-- Chân trang -->
+  <footer class="site-footer">
+    <strong>Dự án Lịch sử lớp 10 – Trống đồng Ngọc Lũ (Văn hóa Đông Sơn)</strong> ·
+    Thực hiện bởi Phạm Quang Hoạch, Nguyễn Anh Bảo, Nguyễn Khánh An Bình ·
+    <a href="mo-hinh-3d.html">Phòng trưng bày 3D</a>
+  </footer>
+
+  <!-- Lightbox phóng to ảnh -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+    <button id="lb-close" class="lightbox-close" type="button">Đóng ✕</button>
+    <img id="lb-img" src="" alt="" />
+    <div class="lightbox-bar">
+      <span id="lb-cap"></span>
+      <a class="btn btn-gold" href="mo-hinh-3d.html">Mở trong 3D ↗</a>
     </div>
   </div>
 
-  <!-- Thông báo nhanh -->
-  <div id="toast" role="status" aria-live="polite"></div>
+  <button id="btn-top" type="button" title="Lên đầu trang" aria-label="Lên đầu trang">↑</button>
 
-  <script type="module" src="js/main.js"></script>
+  <script src="js/wiki.js"></script>
 </body>
 </html>
-

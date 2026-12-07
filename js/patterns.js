@@ -700,6 +700,9 @@ function boat(ctx, idx) {
   L(ctx, [[0.6, deck(0) + 3.2], [0.1, deck(0) + 2.4]], 0.08);
 }
 
+// Dùng lại các hình người/vật cho phòng trưng bày và trang giới thiệu
+export { chimLac, standingBird, deer, smallBird, boat };
+
 // Họa tiết bện thừng cho quai trống (lát gạch lặp)
 export function drawBraid(canvas) {
   const W = canvas.width, H = canvas.height, ctx = canvas.getContext('2d');
